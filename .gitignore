@@ -1,0 +1,12 @@
+.build/
+.local-research/
+.vscode/
+Siri Attention Guard.app/
+.DS_Store
+*.log
+__pycache__/
+guard.conf
+*.conf
+signing.env
+# Internal working notes; never published.
+HANDOFF.md
