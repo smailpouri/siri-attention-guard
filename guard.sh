@@ -88,16 +88,34 @@ PY
       printf '%s\n' 'Usage: ./guard.sh set-target <bundle-id>' 'Example: ./guard.sh set-target com.macparakeet.MacParakeet' >&2
       exit 0
     fi
-    /usr/bin/python3 -c "import json; json.dump({'targetBundleID': '$TARGET'}, open('$CONFIG_FILE', 'w'))"
-    echo "Config saved to $CONFIG_FILE"
-    # Copy config to the shared location the binary reads from
-    /usr/bin/python3 -c "
-import json, tempfile, os, shutil
-src = '$CONFIG_FILE'
-dst = os.path.join(tempfile.gettempdir(), 'siri-attention-guard-{}.conf'.format(os.getuid()))
-shutil.copy2(src, dst)
-print(f'Config copied to {dst}')
-"
+    TARGET="$TARGET" CONFIG_FILE="$CONFIG_FILE" /usr/bin/python3 - <<'PYSCRIPT'
+import json, os, tempfile
+
+def load(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+target = os.environ["TARGET"]
+config = os.environ["CONFIG_FILE"]
+
+# Read-modify-write so other keys (for example notifyOnHide) are preserved.
+local = load(config)
+local["targetBundleID"] = target
+with open(config, "w") as f:
+    json.dump(local, f)
+
+dst = os.path.join(tempfile.gettempdir(), "siri-attention-guard-{}.conf".format(os.getuid()))
+shared = load(dst)
+shared["targetBundleID"] = target
+with open(dst, "w") as f:
+    json.dump(shared, f)
+
+print("Config saved to " + config)
+print("Config merged to " + dst)
+PYSCRIPT
     ;;
   release)
     # Builds a public, ad-hoc-signed copy for GitHub Releases. The local

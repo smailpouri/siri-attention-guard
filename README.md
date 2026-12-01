@@ -23,10 +23,12 @@ The script builds one small local macOS app. That single app is both the backgro
 Requirements: **macOS 27 Siri beta** (the only version with the Siri app this guards against), MacParakeet, and Xcode Command Line Tools (`xcode-select --install` if needed).
 
 ```sh
-git clone <your-fork-url>
+git clone https://github.com/smailpouri/siri-attention-guard.git
 cd siri-attention-guard
 ./guard.sh build
 ```
+
+No fork needed; clone the public repo directly.
 
 In **System Settings → Privacy & Security**, add `Siri Attention Guard.app` from this cloned folder to **Accessibility**, **Input Monitoring**, and **Screen & System Audio Recording**, and enable each switch. All three are required: the guard uses an active event tap, which macOS only allows with Accessibility, and it reads window names with Screen Recording access (it does not save screenshots). macOS treats this login service separately from Terminal, so Terminal's existing permissions do not cover it. The guard checks all three and will not start until they are granted.
 
@@ -120,7 +122,7 @@ This is a workaround for the verified Siri and MacParakeet interaction. If hidin
 
 ## Credits
 
-Inspired by [siri-flow-guard](https://github.com/shivexe/siri-flow-guard), which documents the same Siri context-reopen behavior for Wispr Flow. This project targets MacParakeet and has been substantially rewritten, including the login service, menu bar UI, tests, and release tooling.
+Inspired by [siri-flow-guard](https://github.com/shivexe/siri-flow-guard), which documents the same Siri context-reopen behavior for Wispr Flow. This project targets MacParakeet and has been substantially rewritten, including the login service, menu bar UI, tests, and release tooling. Upstream `siri-flow-guard` has no license and hasn't answered ([shivexe/siri-flow-guard#1](https://github.com/shivexe/siri-flow-guard/issues/1)); MIT here applies to original work in this repo.
 
 ## License
 
